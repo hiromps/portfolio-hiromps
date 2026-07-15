@@ -1,5 +1,5 @@
 import { Github, Mail, Twitter, ArrowUpRight } from "lucide-react"
-import { Reveal } from "@/components/reveal"
+import { Reveal, Stagger, StaggerItem } from "@/components/reveal"
 import { socials } from "@/lib/data/site"
 
 const links = [
@@ -10,7 +10,10 @@ const links = [
 
 export function Contact() {
   return (
-    <section id="contact" className="scroll-mt-16 border-t border-border/40 py-24 lg:py-32">
+    <section
+      id="contact"
+      className="scroll-mt-16 border-t border-border/40 py-24 lg:py-32"
+    >
       <div className="mx-auto max-w-6xl px-6">
         <Reveal>
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary">
@@ -24,15 +27,15 @@ export function Contact() {
           </p>
         </Reveal>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-3">
-          {links.map((link, index) => (
-            <Reveal key={link.label} delay={index * 0.1}>
+        <Stagger className="mt-12 grid gap-4 sm:grid-cols-3">
+          {links.map((link) => (
+            <StaggerItem key={link.label} className="h-full">
               <a
                 href={link.url}
                 {...(link.external
                   ? { target: "_blank", rel: "noopener noreferrer" }
                   : {})}
-                className="group flex items-center justify-between rounded-lg border border-border/60 bg-card p-5 transition-colors duration-300 hover:border-primary/40"
+                className="press group flex h-full items-center justify-between rounded-lg border border-border/60 bg-card p-5 transition-[transform,border-color] duration-300 ease-out-strong hover:border-primary/40 motion-safe:hover:-translate-y-1"
               >
                 <span className="flex items-center gap-4">
                   <link.icon className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary" />
@@ -43,11 +46,11 @@ export function Contact() {
                     </span>
                   </span>
                 </span>
-                <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
+                <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform duration-300 ease-out-strong group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
               </a>
-            </Reveal>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </div>
     </section>
   )

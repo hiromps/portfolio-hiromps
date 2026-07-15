@@ -28,10 +28,11 @@ export function ScrollToTop() {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.5 }}
+          // scale(0) からは出さない（Emil）。0.9 始点 + 軽い bounce で pop-in
+          initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.5 }}
-          transition={{ duration: 0.2 }}
+          exit={{ opacity: 0, scale: 0.9 }}
+          transition={{ type: "spring", duration: 0.4, bounce: 0.25 }}
           className="fixed bottom-8 right-8 z-50"
         >
           <Button
