@@ -1,6 +1,7 @@
 import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
 import { Reveal } from "@/components/reveal"
+import { Parallax } from "@/components/parallax"
 import { saasProducts, statusLabel, type Product } from "@/lib/data/products"
 import { cn } from "@/lib/utils"
 
@@ -9,7 +10,7 @@ function ProductVisual({ product }: { product: Product }) {
   return (
     <div
       className={cn(
-        "relative flex aspect-[16/10] w-full flex-col rounded-lg border border-border/60 bg-gradient-to-br to-transparent p-8",
+        "relative flex aspect-[16/10] w-full flex-col rounded-lg border border-border/60 bg-gradient-to-br to-transparent p-8 transition-colors duration-500 ease-out-strong group-hover:border-border",
         product.accent.glow,
         product.logo ? "items-center justify-center" : "items-start justify-end"
       )}
@@ -28,7 +29,7 @@ function ProductVisual({ product }: { product: Product }) {
           alt={`${product.name} のロゴ`}
           width={256}
           height={256}
-          className="h-28 w-28 rounded-[22%] shadow-2xl shadow-black/50 sm:h-32 sm:w-32"
+          className="h-28 w-28 rounded-[22%] shadow-2xl shadow-black/50 transition-transform duration-500 ease-out-strong group-hover:scale-[1.04] sm:h-32 sm:w-32"
         />
       ) : (
         <span className="font-display text-3xl font-bold tracking-tight text-foreground/90 sm:text-4xl">
@@ -50,18 +51,18 @@ function ProductRow({ product, index }: { product: Product; index: number }) {
           reversed && "lg:[&>*:first-child]:order-2"
         )}
       >
-        {/* ビジュアル */}
-        <div className="group relative">
+        {/* ビジュアル: スクロールで縦にドリフト（parallax）、ホバーでグローが灯り浮上する */}
+        <Parallax offset={26} className="group relative">
           <div
             className={cn(
-              "absolute -inset-4 rounded-xl bg-gradient-to-br to-transparent opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-60",
+              "absolute -inset-4 rounded-xl bg-gradient-to-br to-transparent opacity-0 blur-2xl transition-opacity duration-500 ease-out-strong group-hover:opacity-70",
               product.accent.glow
             )}
           />
-          <div className="relative">
+          <div className="relative transition-transform duration-500 ease-out-strong motion-safe:group-hover:-translate-y-1">
             <ProductVisual product={product} />
           </div>
-        </div>
+        </Parallax>
 
         {/* テキスト */}
         <div>
@@ -74,7 +75,14 @@ function ProductRow({ product, index }: { product: Product; index: number }) {
                 product.accent.text
               )}
             >
-              <span className={cn("h-1.5 w-1.5 rounded-full", product.accent.dot)} />
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  product.accent.dot,
+                  // 運用中はステータスドットが穏やかに脈打つ（pulse）
+                  product.status === "live" && "motion-safe:animate-pulse"
+                )}
+              />
               {statusLabel[product.status]}
             </span>
           </div>
@@ -93,7 +101,7 @@ function ProductRow({ product, index }: { product: Product; index: number }) {
             {product.tech.map((tech) => (
               <li
                 key={tech}
-                className="rounded border border-border/60 bg-secondary/50 px-2.5 py-1 font-mono text-xs text-muted-foreground"
+                className="rounded border border-border/60 bg-secondary/50 px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors duration-200 hover:border-primary/40 hover:text-foreground"
               >
                 {tech}
               </li>
@@ -106,12 +114,12 @@ function ProductRow({ product, index }: { product: Product; index: number }) {
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                "mt-8 inline-flex items-center gap-1 font-medium transition-opacity hover:opacity-80",
+                "press group/link mt-8 inline-flex items-center gap-1 font-medium transition-opacity hover:opacity-80",
                 product.accent.text
               )}
             >
               サイトを見る
-              <ArrowUpRight className="h-4 w-4" />
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 ease-out-strong group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
             </a>
           )}
         </div>

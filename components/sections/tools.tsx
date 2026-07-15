@@ -1,10 +1,13 @@
-import { Reveal } from "@/components/reveal"
+import { Reveal, Stagger, StaggerItem } from "@/components/reveal"
 import { tools, statusLabel } from "@/lib/data/products"
 import { cn } from "@/lib/utils"
 
 export function Tools() {
   return (
-    <section id="tools" className="scroll-mt-16 border-t border-border/40 py-24 lg:py-32">
+    <section
+      id="tools"
+      className="scroll-mt-16 border-t border-border/40 py-24 lg:py-32"
+    >
       <div className="mx-auto max-w-6xl px-6">
         <Reveal>
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary">
@@ -18,14 +21,15 @@ export function Tools() {
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {tools.map((tool, index) => (
-            <Reveal key={tool.slug} delay={(index % 3) * 0.1}>
-              <article className="group flex h-full flex-col rounded-lg border border-border/60 bg-card p-6 transition-colors duration-300 hover:border-border">
+        {/* カードは1枚ずつカスケードで登場（stagger） */}
+        <Stagger className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {tools.map((tool) => (
+            <StaggerItem key={tool.slug} className="h-full">
+              <article className="group relative flex h-full flex-col rounded-lg border border-border/60 bg-card p-6 transition-[transform,border-color] duration-300 ease-out-strong hover:border-border motion-safe:hover:-translate-y-1">
                 <div className="flex items-center justify-between">
                   <span
                     className={cn(
-                      "flex h-9 w-9 items-center justify-center rounded-md font-mono text-sm font-bold",
+                      "flex h-9 w-9 items-center justify-center rounded-md font-mono text-sm font-bold transition-transform duration-300 ease-out-strong group-hover:scale-110",
                       tool.accent.bg,
                       tool.accent.text
                     )}
@@ -33,7 +37,13 @@ export function Tools() {
                     {tool.name.charAt(0)}
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
-                    <span className={cn("h-1.5 w-1.5 rounded-full", tool.accent.dot)} />
+                    <span
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        tool.accent.dot,
+                        tool.status === "live" && "motion-safe:animate-pulse"
+                      )}
+                    />
                     {statusLabel[tool.status]}
                   </span>
                 </div>
@@ -59,9 +69,9 @@ export function Tools() {
                   ))}
                 </ul>
               </article>
-            </Reveal>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </div>
     </section>
   )

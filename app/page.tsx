@@ -1,3 +1,4 @@
+import { ScrollProgress } from "@/components/scroll-progress"
 import { SiteHeader } from "@/components/site-header"
 import { Hero } from "@/components/sections/hero"
 import { Products } from "@/components/sections/products"
@@ -10,6 +11,7 @@ import { ScrollToTop } from "@/components/scroll-to-top"
 export default function Home() {
   return (
     <>
+      <ScrollProgress />
       <SiteHeader />
       <main className="relative">
         <Hero />

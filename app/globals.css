@@ -25,6 +25,11 @@
     --input: 240 10% 16%;
     --ring: 84 85% 60%;
     --radius: 0.75rem;
+
+    /* Emil のカスタムイージング（組み込み ease-* は弱いので使わない） */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 }
 
@@ -42,9 +47,30 @@
     font-feature-settings: "rlig" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Apple 流タイポグラフィ: 本文は落ち着いた行送り */
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
   }
   ::selection {
     @apply bg-primary/30 text-foreground;
+  }
+
+  /* Apple 流タイポグラフィ §15: 大きな見出しほど字間を詰め、行送りを締める。
+     display フォントに光学サイズを効かせる。 */
+  .font-display {
+    font-optical-sizing: auto;
+  }
+  h1,
+  h2 {
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  h3 {
+    letter-spacing: -0.015em;
+  }
+  p {
+    text-wrap: pretty;
   }
 }
 
@@ -67,12 +93,23 @@
 
 /* ────────── タッチデバイス最適化 ────────── */
 @media (hover: none) {
-  button, a {
+  button,
+  a {
     -webkit-tap-highlight-color: transparent;
   }
 }
 
-/* ────────── モーション設定を尊重 ────────── */
+/* ────────── 押下フィードバック（Emil: どんな押せる要素も scale で反応させる） ────────── */
+@media (hover: hover) and (pointer: fine) {
+  .press {
+    transition: transform 160ms var(--ease-out);
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ────────── モーション設定を尊重（apple §14: 消すのではなく穏やかに） ────────── */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -81,6 +118,20 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* 透明度は残し、移動・変形のみ打ち消す */
+  [data-reveal],
+  [class*="animate-"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ────────── 透明度が苦手な人向け（apple §14） ────────── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: hsl(var(--background)) !important;
+    backdrop-filter: none !important;
   }
 }
 
@@ -100,4 +151,54 @@
   filter: blur(140px);
   opacity: 0.14;
   pointer-events: none;
+}
+
+/* ────────── 半透明マテリアル（apple §12: 内容が下に流れる浮遊レイヤー） ────────── */
+.glass {
+  background: hsl(var(--background) / 0.6);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  /* 上端に光が当たったような明るいエッジ */
+  border-top: 1px solid hsl(var(--foreground) / 0.06);
+}
+
+/* ────────── Hero の行マスク（clip line-reveal 用） ────────── */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em; /* ディセンダのクリップ防止 */
+}
+
+/* ────────── marquee（端をマスクでフェード） ────────── */
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12%,
+    black 88%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12%,
+    black 88%,
+    transparent
+  );
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+@media (hover: hover) {
+  .marquee-track:hover {
+    animation-play-state: paused;
+  }
+}
+
+/* ────────── 数字は等幅（apple/animation-vocab: number ticker には tabular-nums 必須） ────────── */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
